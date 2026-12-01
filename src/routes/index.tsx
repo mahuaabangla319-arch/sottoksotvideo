@@ -1,46 +1,50 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, type ErrorComponentProps } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AuthProvider } from "@/lib/auth";
-import { Toaster } from "@/components/ui/sonner";
-import { NotificationListener } from "@/components/NotificationListener";
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 
-function NotFoundComponent() {
+export const Route = createFileRoute('/')({
+  component: Home,
+})
+
+function Home() {
+  const [videos, setVideos] = useState<any[]>([])
+  const [cap, setCap] = useState('')
+
+  const upload = (e: any) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    setVideos([{ url, cap, type: file.type }, ...videos])
+    alert('হয়ে গেছে! ভিডিও আপলোড হয়ে গেছে')
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center"><h1 className="text-7xl font-bold">404</h1><p className="mt-2 text-sm text-muted-foreground">Page not found</p><Link to="/" className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Go home</Link></div>
+    <div style={{ background: '#000', color: '#fff', minHeight: '100vh', padding: 12 }}>
+      <h1>SOT TOK</h1>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ width: 60, height: 60, borderRadius: 50, border: '3px solid #ff0050', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</div>
+        <div style={{ width: 60, height: 60, borderRadius: 50, border: '3px solid #ff0050', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>😎</div>
+        <div style={{ width: 60, height: 60, borderRadius: 50, border: '3px solid #ff0050', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🔥</div>
+      </div>
+
+      <div style={{ background: '#111', padding: 12, borderRadius: 12, marginTop: 15 }}>
+        <h3>ভিডিও আপলোড করো</h3>
+        <input type="file" accept="video/*,image/*" onChange={upload} />
+        <input placeholder="ক্যাপশন লেখো..." value={cap} onChange={e => setCap(e.target.value)} style={{ width: '90%', padding: 10, marginTop: 8, borderRadius: 10 }} />
+      </div>
+
+      {videos.length === 0 ? <p style={{ marginTop: 20 }}>এখনো কোনো ভিডিও নেই। উপরে থেকে আপলোড করো।</p> : null}
+
+      {videos.map((v, i) => (
+        <div key={i} style={{ background: '#111', marginTop: 15, borderRadius: 15, overflow: 'hidden' }}>
+          {v.type.includes('video') ? <video src={v.url} controls style={{ width: '100%' }} /> : <img src={v.url} style={{ width: '100%' }} />}
+          <div style={{ padding: 10 }}><b>@somnath___701</b> {v.cap}<br />❤️ Like &nbsp; 💬 Comment &nbsp; ↗ Share</div>
+        </div>
+      ))}
+
+      <div style={{ marginTop: 20, textAlign: 'center' }}>
+        <a href="/profile" style={{ color: '#fff', marginRight: 20 }}>👤 Profile</a>
+        <a href="/feed" style={{ color: '#fff' }}>🎬 Feed</a>
+      </div>
     </div>
-  );
-}
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
-  return (
-    <div className="flex min-h-screen items-center justify-center px-4"><div className="text-center"><h1 className="text-xl font-semibold">This page didn't load</h1><button onClick={() => { router.invalidate(); reset(); }} className="mt-6 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Try again</button></div></div>
-  );
-}
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" }, { title: "SOT TOK" }, { name: "description", content: "SOT TOK — ভারতের নাম্বার ওয়ান শর্ট ভিডিও অ্যাপ।" }],
-    links: [{ rel: "stylesheet", href: appCss }, { rel: "manifest", href: "/manifest.json" }, { rel: "icon", href: "/favicon.png", type: "image/png" }],
-  }),
-  shellComponent: RootShell, component: RootComponent, notFoundComponent: NotFoundComponent, errorComponent: ErrorComponent,
-});
-function RootShell({ children }: { children: ReactNode }) {
-  return (<html lang="en"><head><HeadContent /></head><body>{children}<Scripts /></body></html>);
-}
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-  return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Outlet />
-        <Toaster position="top-center" richColors />
-        <NotificationListener />
-      </AuthProvider>
-    </QueryClientProvider>
-  );
+  )
 }
