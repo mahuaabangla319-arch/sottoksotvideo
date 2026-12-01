@@ -1,11 +1,11 @@
-import { Outlet } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { TanStackRouterDevtools } from '@tanstack/router-devtools'
 
-export function Route() {
-  return (
+export const Route = createRootRoute({
+  component: () => (
     <>
       <Outlet />
       <TanStackRouterDevtools />
     </>
-  )
-}
+  ),
+})
