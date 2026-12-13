@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-export default function Login() {
+export const Route = createFileRoute('/login')({ component: Login })
+
+function Login() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   

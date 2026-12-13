@@ -1,4 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+
+export const Route = createFileRoute('/feed')({ component: Feed })
 
 const gifts = [
   {name:'Rose', coins:1, emoji:'🌹'},
@@ -11,7 +14,7 @@ const gifts = [
   {name:'Lion', coins:1000, emoji:'🦁'},
 ]
 
-export default function Feed(){
+function Feed(){
   const [liked,setLiked]=useState(false)
   const [showGift,setShowGift]=useState(false)
   const [coins,setCoins]=useState(100)
@@ -30,11 +33,22 @@ export default function Feed(){
         <div style={{background:'#111',padding:15,margin:10,borderRadius:15}}>
           <h3>🎁 গিফট পাঠাও - Coins: {coins}</h3>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:10,marginTop:10}}>
-            {gifts.map(g=>(
-              <button key={g.name} onClick={()=>{if(coins>=g.coins){setCoins(coins-g.coins); alert(g.name+' পাঠানো হয়ে গেছে! '+g.emoji)}} else alert('কয়েন নেই!')}} style={{background:'#222',color:'#fff',border:'none',borderRadius:10,padding:10}}>
-                <div style={{fontSize:28}}>{g.emoji}</div>
-                <div style={{fontSize:11}}>{g.name}</div>
-                <div style={{fontSize:11,color:'#ffcc00'}}>{g.coins} coins</div>
+            {gifts.map(gift=>(
+              <button
+                key={gift.name}
+                onClick={() => {
+                  if (coins < gift.coins) {
+                    alert('কয়েন নেই!')
+                    return
+                  }
+                  setCoins(coins - gift.coins)
+                  alert(gift.name + ' পাঠানো হয়ে গেছে! ' + gift.emoji)
+                }}
+                style={{background:'#222',color:'#fff',border:'none',borderRadius:10,padding:10}}
+              >
+                <div style={{fontSize:28}}>{gift.emoji}</div>
+                <div style={{fontSize:11}}>{gift.name}</div>
+                <div style={{fontSize:11,color:'#ffcc00'}}>{gift.coins} coins</div>
               </button>
             ))}
           </div>
